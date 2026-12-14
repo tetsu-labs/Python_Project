@@ -109,3 +109,20 @@ python -m pytest -q tests/test_incident_metadata.py tests/test_incident_import.p
 ```
 
 `classification.by_host_category`には機器・分類の組ごとの件数、`repeat_events`には各組の2件目以降の件数を記録します。**再発率や障害原因の確定判定ではありません。** 同一インシデントの別ログ、観測期間の違い、機器IDの揺れを補正していないため、実務での再発率算出には正規化と集計期間の設定が必要です。旧チケットには機器・分類を推定して付けません。
+
+## 個人学習版 v1.0：正解・解説付きネットワーク障害演習
+
+追加パッケージは不要。標準ライブラリだけで動くオフライン演習です。問題は現時点で5件（OSPF・VLAN・ACL・DHCP・NAT）で、問題表示では正解を隠し、回答後に判定・根拠・診断用showコマンド・復旧/切り戻しの考え方を表示します。実機操作は行いません。
+
+```powershell
+cd python-junior-manual
+python -m exercises.incident_training list
+python -m exercises.incident_training show OSPF-001
+python -m exercises.incident_training answer OSPF-001 1
+python -m exercises.incident_training progress
+python -m pytest -q tests/test_incident_training.py
+```
+
+履歴はカレントディレクトリの`learning.sqlite`に保存されます。別の場所に保存する場合は`--db data/learning.sqlite`を**サブコマンドより前**に付けます。正答時は初回1日後、次回3日後、その次は7日後（以降7日）、誤答時は翌日に復習予定を設定します。予定日を過ぎた問題は`progress`の`due_review`に出ます。復習アルゴリズムは簡易的な学習用のものです。
+
+個人学習用の完了条件：5件の演習の回答・解説、履歴保存、予定日表示、単体テスト。Packet Tracer連携・操作ログ収集・シナリオ自動生成は含みません。
