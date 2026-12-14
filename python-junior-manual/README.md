@@ -97,3 +97,15 @@ python -m pytest -q tests/test_incident_metrics.py
 ```
 
 `mttr_minutes`は、`DETECTED`から最初の`RECOVERED`までの経過分数の算術平均です。復旧していない障害と切り戻しのみの障害はMTTRの分母に含めません。未解決一覧は`CLOSED`、`RECOVERED`、`ROLLED_BACK`以外の状態を対象とします。これは学習用の定義であり、組織ごとのSLAや復旧時間の定義とは異なる可能性があります。再発率・機器別の集計は現行チケットに構造化された機器IDがないため未実装です。
+
+## 機器別・障害分類別の再発イベント集計
+
+重大障害ログを取り込んだチケットには、機器名（`host`）と障害分類（`category`）を別テーブルに保存します。履歴のない既存DBは移行不要で読み取れます。
+
+```bash
+python -m exercises.incident_import incidents.jsonl --db incidents.sqlite
+python -m exercises.incident_metrics --db incidents.sqlite
+python -m pytest -q tests/test_incident_metadata.py tests/test_incident_import.py tests/test_incident_metrics.py
+```
+
+`classification.by_host_category`には機器・分類の組ごとの件数、`repeat_events`には各組の2件目以降の件数を記録します。**再発率や障害原因の確定判定ではありません。** 同一インシデントの別ログ、観測期間の違い、機器IDの揺れを補正していないため、実務での再発率算出には正規化と集計期間の設定が必要です。旧チケットには機器・分類を推定して付けません。
