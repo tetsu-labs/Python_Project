@@ -27,7 +27,8 @@ def import_critical(path: Path, db: Path, *, operator: str = "log-import") -> di
         key = incident_id(event)
         category = classify(event)["category"]
         try:
-            create(db, key, operator, timestamp=event["timestamp"])
+            create(db, key, operator, timestamp=event["timestamp"],
+                   host=event["host"], category=category)
         except sqlite3.IntegrityError:
             # An existing ID is not overwritten. Check that it actually exists.
             with connect(db) as conn:
