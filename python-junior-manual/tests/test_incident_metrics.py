@@ -1,4 +1,3 @@
-import pytest
 
 from exercises.incident_cli import create, update
 from exercises.incident_metrics import main, summarize
