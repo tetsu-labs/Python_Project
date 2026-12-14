@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 from exercises.incident_cli import connect
+from exercises.incident_metadata import summarize as summarize_metadata
 
 
 def _minutes(start: str, end: str) -> float:
@@ -24,6 +25,7 @@ def summarize(db: Path) -> dict:
     """Read incident snapshots; count states and compute recovery durations."""
     with connect(db) as conn:
         rows = conn.execute("SELECT payload FROM incidents ORDER BY id").fetchall()
+        metadata_summary = summarize_metadata(conn)
     states = Counter()
     recovery_minutes = []
     unresolved = []
@@ -50,6 +52,7 @@ def summarize(db: Path) -> dict:
         "mttr_minutes": round(statistics.mean(recovery_minutes), 2) if recovery_minutes else None,
         "rolled_back_count": rolled_back,
         "unresolved_ids": sorted(unresolved),
+        "classification": metadata_summary,
     }
 
 
