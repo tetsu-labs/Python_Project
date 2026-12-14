@@ -1,7 +1,7 @@
 import json
 import sqlite3
 
-from exercises.incident_audit import append, setup, verify
+from exercises.incident_audit import append, verify
 
 
 def record(n=1):
