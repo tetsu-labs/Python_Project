@@ -16,6 +16,7 @@ from pathlib import Path
 
 from exercises.incident_lifecycle import advance, fingerprint, start
 from exercises.incident_audit import append, verify
+from exercises.incident_metadata import attach
 
 
 def now() -> str:
@@ -29,12 +30,17 @@ def connect(db: Path) -> sqlite3.Connection:
     return conn
 
 
-def create(db: Path, incident_id: str, operator: str, timestamp: str | None = None) -> dict:
+def create(db: Path, incident_id: str, operator: str, timestamp: str | None = None,
+           *, host: str | None = None, category: str | None = None) -> dict:
+    if (host is None) != (category is None):
+        raise ValueError("host and category must be supplied together")
     record = start(incident_id, timestamp=timestamp or now(), operator=operator)
     with connect(db) as conn:
         conn.execute("INSERT INTO incidents (id, revision, payload) VALUES (?, 1, ?)",
                      (incident_id, json.dumps(record, ensure_ascii=False)))
         append(conn, record)
+        if host is not None and category is not None:
+            attach(conn, incident_id, host, category)
     return record
 
 
